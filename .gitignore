@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+*.json
+!fake_leads.json
+.venv/
+__pycache__/
+.pytest_cache/
