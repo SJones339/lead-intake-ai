@@ -6,7 +6,7 @@
 
 ![Demo: form submit → Google Sheet row → auto-reply email → Slack alert](docs/demo.gif)
 
-**Try it live:** `<your-render-url>` *(limited to 15 requests a day, see [Abuse protection](#abuse-protection))*
+**Try it live:** https://lead-intake-ai.onrender.com *(limited to 15 requests a day, see [Abuse protection](#abuse-protection))*
 
 ## What it does for a business
 
