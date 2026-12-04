@@ -3,11 +3,11 @@
 Every step is isolated: one failing service never stops the others, so a lead is never lost.
 """
 
+import base64
 import json
 import logging
 import os
 import re
-import smtplib
 import threading
 import tomllib
 from datetime import datetime, timezone
@@ -87,9 +87,19 @@ def build_reply(lead: dict, triage: Triage | None) -> EmailMessage:
 
 
 def send_reply(msg: EmailMessage) -> None:
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as smtp:
-        smtp.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"])
-        smtp.send_message(msg)
+    """Gmail API over HTTPS. Not SMTP: Render's free plan blocks outbound SMTP ports."""
+    token = httpx.post("https://oauth2.googleapis.com/token", timeout=10, data={
+        "client_id": os.environ["GMAIL_CLIENT_ID"],
+        "client_secret": os.environ["GMAIL_CLIENT_SECRET"],
+        "refresh_token": os.environ["GMAIL_REFRESH_TOKEN"],
+        "grant_type": "refresh_token",
+    })
+    token.raise_for_status()
+    httpx.post(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send", timeout=20,
+        headers={"Authorization": f"Bearer {token.json()['access_token']}"},
+        json={"raw": base64.urlsafe_b64encode(msg.as_bytes()).decode()},
+    ).raise_for_status()
 
 
 # ---------- Google Sheets ----------

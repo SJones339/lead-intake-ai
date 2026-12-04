@@ -19,7 +19,8 @@ logging.basicConfig(level=logging.INFO)
 for noisy in ("httpx", "httpx2"):  # their INFO lines print full URLs, which would leak the Slack webhook
     logging.getLogger(noisy).setLevel(logging.WARNING)
 
-REQUIRED = ["ANTHROPIC_API_KEY", "GOOGLE_SA_JSON", "SHEET_ID", "GMAIL_USER", "GMAIL_APP_PASSWORD",
+REQUIRED = ["ANTHROPIC_API_KEY", "GOOGLE_SA_JSON", "SHEET_ID", "GMAIL_USER", "GMAIL_CLIENT_ID",
+            "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN",
             "SLACK_WEBHOOK_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET"]
 if missing := [k for k in REQUIRED if not os.environ.get(k)]:
     raise SystemExit(f"Missing required env vars: {', '.join(missing)}")

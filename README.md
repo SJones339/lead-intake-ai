@@ -50,7 +50,11 @@ Claude reads the categories from that file automatically, so no code changes are
    1. Create a Google Cloud project, enable the *Google Sheets API*, and create a service account with a JSON key.
    2. Paste the whole JSON file, as one line, into `GOOGLE_SA_JSON`.
    3. Create a blank Sheet, share it with the service account's `client_email` as Editor, and put the Sheet's ID in `SHEET_ID`. The header row is added automatically.
-5. **Gmail:** use a dedicated Gmail account and turn on 2-step verification. Create an app password and put it in `GMAIL_APP_PASSWORD`, with the address in `GMAIL_USER`.
+5. **Gmail (sent through Gmail's API, because Render's free plan blocks SMTP):**
+   1. In the same Google Cloud project, enable the *Gmail API*.
+   2. Under *Google Auth Platform*, set up the consent screen (External) and **publish** it. Apps left in Testing mode get tokens that expire after 7 days.
+   3. Create an OAuth client of type *Desktop app* and put its ID and secret in `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET`. Put the sending address in `GMAIL_USER`.
+   4. Run `uv run --env-file .env python get_gmail_token.py`, sign in as that Gmail account, and it saves `GMAIL_REFRESH_TOKEN` to `.env`.
 6. **Slack:** create an app, enable Incoming Webhooks, and put the webhook URL in `SLACK_WEBHOOK_URL`.
 7. **Run locally:** `uv run --env-file .env uvicorn app:app`, then open http://localhost:8000. The Cloudflare test keys in `.env.example` always pass.
 8. **Fill with sample data:** `uv run python seed.py you@gmail.com` sends 10 fake leads. The replies go to `you+lead1@gmail.com` and so on.
@@ -80,4 +84,4 @@ Claude Haiku 5.5 at low effort costs a fraction of a cent per lead. Everything e
 
 ## Stack
 
-Python 3.12 · FastAPI · Anthropic SDK (structured outputs) · gspread · smtplib · Slack webhooks · Cloudflare Turnstile · Render
+Python 3.12 · FastAPI · Anthropic SDK (structured outputs) · gspread · Gmail API · Slack webhooks · Cloudflare Turnstile · Render

@@ -2,7 +2,7 @@
 
 import os
 
-for k in ["ANTHROPIC_API_KEY", "GOOGLE_SA_JSON", "SHEET_ID", "GMAIL_USER", "GMAIL_APP_PASSWORD",
+for k in ["ANTHROPIC_API_KEY", "GOOGLE_SA_JSON", "SHEET_ID", "GMAIL_USER", "GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN",
           "SLACK_WEBHOOK_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET"]:
     os.environ.setdefault(k, "test")
 
@@ -152,3 +152,25 @@ def test_docs_disabled_and_headers_set(client):
         assert client.get(path).status_code == 404
     r = client.get("/")
     assert r.status_code == 200 and "frame-ancestors 'none'" in r.headers["content-security-policy"]
+
+
+def test_send_reply_uses_gmail_api(monkeypatch):
+    import base64
+    posts = []
+
+    class R:
+        def __init__(self, body): self.body = body
+        def raise_for_status(self): pass
+        def json(self): return self.body
+
+    def fake_post(url, **kw):
+        posts.append((url, kw))
+        return R({"access_token": "tok"})
+    monkeypatch.setattr(pipeline.httpx, "post", fake_post)
+    pipeline.send_reply(pipeline.build_reply(LEAD, None))
+    (token_url, token_kw), (send_url, send_kw) = posts
+    assert token_kw["data"]["grant_type"] == "refresh_token"
+    assert send_url.endswith("/users/me/messages/send")
+    assert send_kw["headers"]["Authorization"] == "Bearer tok"
+    raw = base64.urlsafe_b64decode(send_kw["json"]["raw"]).decode()
+    assert "To: maria@example.com" in raw and "Hi Maria," in raw
