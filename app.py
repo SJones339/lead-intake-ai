@@ -37,7 +37,8 @@ CSP = ("default-src 'self'; script-src https://challenges.cloudflare.com; "
 async def security_headers(request: Request, call_next):
     resp = await call_next(request)
     resp.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff",
-                         "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"})
+                         "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
+                         "Strict-Transport-Security": "max-age=31536000"})
     return resp
 
 

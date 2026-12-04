@@ -4,6 +4,8 @@ name = "Sparkle & Co. Cleaning"
 demo_notice = "Demo project for a fictional business. No real cleaning will be booked."
 reply_subject = "We got your request - Sparkle & Co. Cleaning"
 video_url = ""          # link shown when the daily demo limit is reached
+privacy_url = "https://github.com/SJones339/lead-intake-ai/blob/main/PRIVACY.md"
+retention_days = 30    # leads older than this are deleted from the Sheet; 0 = keep forever (real clients)
 
 daily_cap = 15          # total leads per UTC day, everyone combined
 per_ip_per_hour = 3     # speed bump only; daily_cap is the real limit

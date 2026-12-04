@@ -86,7 +86,7 @@ def test_formula_stored_as_text(monkeypatch):
 def test_slack_escapes_lead_text(monkeypatch):
     sent = {}
     monkeypatch.setattr(pipeline.httpx, "post", lambda url, json, timeout: sent.update(json) or
-                        type("R", (), {"raise_for_status": lambda self: None})())
+                        type("R", (), {"is_error": False})())
     pipeline.alert_owner({**LEAD, "name": "<!channel> <http://evil|click>"}, None, False, True)
     assert "<!channel>" not in sent["text"] and "&lt;!channel&gt;" in sent["text"]
 
@@ -174,3 +174,32 @@ def test_send_reply_uses_gmail_api(monkeypatch):
     assert send_kw["headers"]["Authorization"] == "Bearer tok"
     raw = base64.urlsafe_b64decode(send_kw["json"]["raw"]).decode()
     assert "To: maria@example.com" in raw and "Hi Maria," in raw
+
+
+def test_old_leads_deleted_after_retention(monkeypatch):
+    from datetime import timedelta
+    now = datetime.now(timezone.utc)
+    ts = lambda days_ago: (now - timedelta(days=days_ago)).isoformat(timespec="seconds")
+    rows = [pipeline.HEADER, [ts(45)], [ts(31)], [ts(29)], [ts(0)]]
+    deleted = []
+    monkeypatch.setattr(pipeline, "worksheet", lambda: type("WS", (), {"delete_rows": lambda self, a, b: deleted.append((a, b))})())
+    pipeline.prune_old(rows)
+    assert deleted == [(2, 3)]  # sheet rows 2-3 = the two leads older than 30 days
+    monkeypatch.setitem(pipeline.BIZ, "retention_days", 0)
+    deleted.clear()
+    pipeline.prune_old(rows)
+    assert deleted == []  # 0 = keep forever
+
+
+def test_slack_error_does_not_leak_webhook_url(monkeypatch):
+    os.environ["SLACK_WEBHOOK_URL"] = "https://hooks.slack.com/services/SECRET"
+    monkeypatch.setattr(pipeline.httpx, "post", lambda *a, **kw: pipeline.httpx.Response(404, request=pipeline.httpx.Request("POST", a[0])))
+    with pytest.raises(RuntimeError) as err:
+        pipeline.alert_owner(LEAD, None, False, True)
+    assert "SECRET" not in str(err.value) and "404" in str(err.value)
+
+
+def test_form_shows_privacy_notice(client):
+    r = client.get("/")
+    assert "Privacy policy" in r.text and "PRIVACY.md" in r.text
+    assert r.headers["strict-transport-security"].startswith("max-age=")

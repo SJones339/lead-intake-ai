@@ -22,6 +22,7 @@
     .hp { position: absolute; left: -10000px; }
     .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
     .opt { font-weight: 400; color: var(--muted); }
+    .fine { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
   </style>
 </head>
 <body>
@@ -51,6 +52,7 @@
     </div>
     <div class="cf-turnstile" data-sitekey="{{ site_key }}"></div>
     <button type="submit">Request a quote</button>
+    <p class="fine">Your message is categorized by AI (Anthropic's Claude), stored for up to {{ biz.retention_days }} days, and answered with one automated email. <a href="{{ biz.privacy_url }}">Privacy policy</a></p>
   </form>
 
   {% elif state == "thanks" %}

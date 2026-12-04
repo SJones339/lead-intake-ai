@@ -14,6 +14,6 @@ This is a portfolio demo for a fictional business ("Sparkle & Co. Cleaning"). No
 
 **What is not done.** Your data is not sold, shared with advertisers, or used for marketing. You won't receive any email beyond the single automated confirmation.
 
-**Retention.** Demo submissions are deleted periodically. To have yours removed sooner, open an issue on this GitHub repository (don't include personal details in the issue) and it will be deleted.
+**Retention.** Submissions are deleted automatically after 30 days. To have yours removed sooner, open an issue on this GitHub repository with the date and time you submitted (don't include your name or email in the issue) and it will be deleted.
 
 **Third-party services.** Anthropic (Claude API), Google (Sheets, Gmail), Slack, Cloudflare (bot protection), and Render (hosting) process data under their own privacy policies.

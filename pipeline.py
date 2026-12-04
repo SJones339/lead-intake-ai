@@ -10,7 +10,7 @@ import os
 import re
 import threading
 import tomllib
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import formataddr
 from functools import lru_cache
@@ -145,7 +145,28 @@ def alert_owner(lead: dict, triage: Triage | None, replied: bool, saved: bool) -
     if not saved:  # Slack is the backup record when the Sheet write fails
         lines.append(f"WARNING: not saved to sheet. Full message: {e(lead['message'])}")
     lines.append(f"<https://docs.google.com/spreadsheets/d/{os.environ['SHEET_ID']}|Open lead sheet>")
-    httpx.post(os.environ["SLACK_WEBHOOK_URL"], json={"text": "\n".join(lines)}, timeout=10).raise_for_status()
+    resp = httpx.post(os.environ["SLACK_WEBHOOK_URL"], json={"text": "\n".join(lines)}, timeout=10)
+    if resp.is_error:  # not raise_for_status(): its message contains the secret webhook URL
+        raise RuntimeError(f"Slack returned HTTP {resp.status_code}")
+
+
+# ---------- Retention ----------
+
+def prune_old(rows: list[list[str]]) -> None:
+    """Delete rows older than retention_days (0 = keep forever). Rows are appended in time order,
+    so old rows are a contiguous block right under the header."""
+    days = BIZ["retention_days"]
+    if not days:
+        return
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+    old = 0
+    for r in rows[1:]:
+        if not r or r[0] >= cutoff:
+            break
+        old += 1
+    if old:
+        worksheet().delete_rows(2, old + 1)
+        log.info("deleted %d leads older than %d days", old, days)
 
 
 # ---------- Daily cap (durable) ----------
@@ -163,7 +184,9 @@ def reserve(email: str) -> tuple[bool, bool]:
     today = datetime.now(timezone.utc).date().isoformat()
     with _lock:
         if _day != today:
-            rows = [r for r in read_rows() if r and r[0].startswith(today)]
+            all_rows = read_rows()
+            prune_old(all_rows)
+            rows = [r for r in all_rows if r and r[0].startswith(today)]
             _day, _count = today, len(rows)
             _emails = {r[2].lower() for r in rows if len(r) > 2}
         if _count >= BIZ["daily_cap"]:
