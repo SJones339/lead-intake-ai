@@ -120,7 +120,9 @@ def read_rows() -> list[list[str]]:
 
 def save_row(row: list[str]) -> None:
     # RAW: "=IMPORTXML(...)" is stored as text, never evaluated as a formula.
-    worksheet().append_row(row, value_input_option="RAW")
+    # One write at a time: two leads appended at the same moment can land on the same row, losing one.
+    with _lock:
+        worksheet().append_row(row, value_input_option="RAW")
 
 
 # ---------- Slack ----------
@@ -171,7 +173,7 @@ def prune_old(rows: list[list[str]]) -> None:
 
 # ---------- Daily cap (durable) ----------
 
-_lock = threading.Lock()
+_lock = threading.Lock()  # guards the counters below and every Sheet write
 _day: str | None = None
 _count = 0
 _emails: set[str] = set()
