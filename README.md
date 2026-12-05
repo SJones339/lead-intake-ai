@@ -4,7 +4,7 @@
 
 > Demo project for a fictional business, *Sparkle & Co. Cleaning*. Adapting it to a real business means editing one config file.
 
-![Demo: form submit → Google Sheet row → auto-reply email → Slack alert](docs/demo.gif)
+![Lead sheet: every inquiry categorized, rated for urgency and summarized by Claude](docs/screens/sheet.png)
 
 **Try it live:** https://lead-intake-ai.onrender.com *(limited to 15 requests a day, see [Abuse protection](#abuse-protection))*
 
@@ -14,6 +14,16 @@
 - **Leads are sorted.** Claude tags each one by service type and urgency, and flags spam.
 - **The owner sees what matters.** A Slack alert shows urgency, a one-line summary and a link to the lead sheet.
 - **No lead is lost.** If the AI, email or Sheets is down, the other steps still run. If the Sheet write fails, the Slack alert carries the full message.
+
+## Screenshots
+
+| The form | The owner's Slack alert |
+|---|---|
+| ![Lead form](docs/screens/form.png) | ![Slack alerts, including a prompt-injection attempt flagged as spam](docs/screens/slack.png) |
+
+**The customer's auto-reply.** A fixed template per category, so nothing a visitor types can change what gets emailed:
+
+![Auto-reply email](docs/screens/email.png)
 
 ## How it works
 
