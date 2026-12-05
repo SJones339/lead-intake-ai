@@ -4,7 +4,7 @@
 
 > Demo project for a fictional business, *Sparkle & Co. Cleaning*. Adapting it to a real business means editing one config file.
 
-![Lead sheet: every inquiry categorized, rated for urgency and summarized by Claude](docs/screens/sheet.png)
+![Demo: a lead is submitted, the Slack alert arrives, and the row lands in the Sheet already categorized](docs/demo.gif)
 
 **Try it live:** https://lead-intake-ai.onrender.com *(limited to 15 requests a day, see [Abuse protection](#abuse-protection))*
 
@@ -16,6 +16,8 @@
 - **No lead is lost.** If the AI, email or Sheets is down, the other steps still run. If the Sheet write fails, the Slack alert carries the full message.
 
 ## Screenshots
+
+![Lead sheet: every inquiry categorized, rated for urgency and summarized by Claude](docs/screens/sheet.png)
 
 | The form | The owner's Slack alert |
 |---|---|
